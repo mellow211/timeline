@@ -188,7 +188,7 @@ aiRouter.post('/', requireProjectRole('EDITOR'), async (req, res) => {
 - dataTypeKey로 "existing"(기구축)을 새로 만들거나 옮길 때는 yearStart는 1로 두세요.
 - 사용자가 요청하지 않은 노드는 절대 삭제하거나 변경하지 마세요.`;
 
-  const model = env.geminiModel || 'gemini-2.5-flash';
+  const model = env.geminiModel || 'gemini-3.5-flash-lite';
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`;
 
   try {
