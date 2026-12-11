@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+}
+
+.react-flow__attribution {
+  display: none;
+}
+
+.react-flow__handle {
+  width: 9px !important;
+  height: 9px !important;
+  background: #ffffff !important;
+  border: 2px solid #475569 !important;
+}
+
+.react-flow__handle:hover {
+  border-color: #2563eb !important;
+  background: #dbeafe !important;
+}
+
+.react-flow__node.selectable:focus {
+  outline: none;
+}
+
+.react-flow__edgelabel-renderer {
+  z-index: 6 !important;
+  pointer-events: none;
+}
+
+.react-flow__edgeupdater {
+  cursor: grab !important;
+  pointer-events: all !important;
+}
+
+.react-flow__edge:hover .react-flow__edgeupdater,
+.react-flow__edge.selected .react-flow__edgeupdater {
+  fill: #2563eb !important;
+  fill-opacity: 0.9 !important;
+  stroke: #ffffff !important;
+  stroke-width: 2px !important;
+}
