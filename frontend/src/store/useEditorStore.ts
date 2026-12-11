@@ -15,7 +15,7 @@ interface EditorState {
   rightTab: RightPanelTab;
   snapToGrid: boolean;
   filters: FiltersState;
-  activeModal: null | 'snapshot' | 'share' | 'export' | 'dataTypes' | 'topics';
+  activeModal: null | 'snapshot' | 'share' | 'export' | 'dataTypes' | 'topics' | 'ai';
 
   setSelectedYear: (year: number | null) => void;
   selectNode: (nodeId: string | null) => void;

@@ -24,6 +24,7 @@ import { ShareModal } from '../components/modals/ShareModal';
 import { ExportModal } from '../components/modals/ExportModal';
 import { DataTypeModal } from '../components/modals/DataTypeModal';
 import { TopicModal } from '../components/modals/TopicModal';
+import { AiEditModal, type AiAction } from '../components/modals/AiEditModal';
 
 interface EditorPageProps {
   projectId: string;
@@ -150,6 +151,88 @@ export function EditorPage({ projectId, onBack }: EditorPageProps) {
       yjs.batchUpdateNodePositions(updates);
     }
   }, [yjs, topics, project?.years]);
+
+  const handleApplyAiActions = useCallback(
+    async (actions: AiAction[]) => {
+      const tempIdMap = new Map<string, string>();
+      const nextNodes = yjs.nodes.map((n) => ({ ...n }));
+      const nextNodeMap = new Map(nextNodes.map((n) => [n.id, n]));
+
+      for (const action of actions) {
+        if (action.type === 'add_node') {
+          const realId = `${(action.node.kind || 'DATASET').toLowerCase()}-${crypto.randomUUID().slice(0, 8)}`;
+          if (action.node.id) tempIdMap.set(action.node.id, realId);
+          const created = {
+            id: realId,
+            projectId,
+            kind: action.node.kind || 'DATASET',
+            dataTypeKey:
+              (action.node.kind || 'DATASET') === 'DATASET'
+                ? action.node.dataTypeKey || 'derived'
+                : null,
+            name: action.node.name,
+            topicId: action.node.topicId ?? topics[0]?.id ?? null,
+            ownerIds: action.node.ownerIds ?? [],
+            yearStart: Math.max(1, Math.min(project?.years ?? 5, Number(action.node.yearStart ?? 1))),
+            yearEnd: Math.max(
+              Number(action.node.yearStart ?? 1),
+              Math.min(project?.years ?? 5, Number(action.node.yearEnd ?? action.node.yearStart ?? 5)),
+            ),
+            status: action.node.status ?? 'PLAN',
+            securityLevel: action.node.securityLevel ?? 'INTERNAL',
+            description: action.node.description ?? '',
+            dataScale: action.node.dataScale ?? '',
+            dataFormat: action.node.dataFormat ?? '',
+            tags: action.node.tags ?? [],
+            attrs: {},
+            posX: 600,
+            posY: 200,
+          };
+          yjs.upsertNode(created);
+          nextNodes.push(created);
+          nextNodeMap.set(realId, created);
+        } else if (action.type === 'update_node') {
+          yjs.updateNodeFields(action.id, action.patch);
+          const target = nextNodeMap.get(action.id);
+          if (target) Object.assign(target, action.patch);
+        } else if (action.type === 'delete_node') {
+          yjs.deleteNode(action.id);
+          nextNodeMap.delete(action.id);
+        } else if (action.type === 'add_edge') {
+          const sourceId = tempIdMap.get(action.edge.sourceId) ?? action.edge.sourceId;
+          const targetId = tempIdMap.get(action.edge.targetId) ?? action.edge.targetId;
+          yjs.upsertEdge({
+            id: `edge-${crypto.randomUUID().slice(0, 8)}`,
+            projectId,
+            sourceId,
+            targetId,
+            sourceHandle: action.edge.sourceHandle ?? null,
+            targetHandle: action.edge.targetHandle ?? null,
+            label: action.edge.label ?? '흐름',
+            frequency: action.edge.frequency ?? 'PERIODIC',
+            yearStart: Number(action.edge.yearStart ?? 1),
+            note: action.edge.note ?? '',
+          });
+        } else if (action.type === 'update_edge') {
+          yjs.updateEdgeFields(action.id, action.patch);
+        } else if (action.type === 'delete_edge') {
+          yjs.deleteEdge(action.id);
+        }
+      }
+
+      const updates = await computeAutoLayout(
+        Array.from(nextNodeMap.values()),
+        yjs.edges,
+        topics,
+        project?.years ?? 5,
+      );
+      if (updates.length > 0) {
+        yjs.batchUpdateNodePositions(updates);
+      }
+      showUndoToast(`AI 수정 ${actions.length}건이 적용되었습니다.`);
+    },
+    [yjs, projectId, topics, project?.years, showUndoToast],
+  );
 
   const handleAddComment = useCallback(
     async (payload: {
@@ -337,6 +420,16 @@ export function EditorPage({ projectId, onBack }: EditorPageProps) {
           projectId={projectId}
           topics={topics}
           canEdit={canEdit}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'ai' && (
+        <AiEditModal
+          projectId={projectId}
+          nodes={yjs.nodes}
+          edges={yjs.edges}
+          onApply={handleApplyAiActions}
           onClose={() => setActiveModal(null)}
         />
       )}

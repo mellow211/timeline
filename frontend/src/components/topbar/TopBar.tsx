@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   Redo2,
   Share2,
+  Sparkles,
   Undo2,
   X,
 } from 'lucide-react';
@@ -249,6 +250,14 @@ export function TopBar({
             >
               <LayoutGrid className="h-3.5 w-3.5" />
               자동정렬
+            </button>
+            <button
+              onClick={() => setActiveModal('ai')}
+              title="Gemini AI로 자연어 수정 요청"
+              className="inline-flex h-8 items-center gap-1 rounded-lg bg-gradient-to-r from-violet-600 to-blue-600 px-2.5 text-xs font-semibold text-white shadow-xs hover:opacity-95"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              AI 수정
             </button>
           </>
         )}

@@ -12,6 +12,7 @@ import { dataTypesRouter } from './routes/dataTypes.js';
 import { commentsRouter } from './routes/comments.js';
 import { snapshotsRouter } from './routes/snapshots.js';
 import { exportRouter } from './routes/export.js';
+import { aiRouter } from './routes/ai.js';
 
 const app = express();
 
@@ -43,6 +44,7 @@ app.use('/api/projects/:projectId/data-types', dataTypesRouter);
 app.use('/api/projects/:projectId/comments', commentsRouter);
 app.use('/api/projects/:projectId/snapshots', snapshotsRouter);
 app.use('/api/projects/:projectId/export', exportRouter);
+app.use('/api/projects/:projectId/ai-edit', aiRouter);
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error('[API Error]', err);
