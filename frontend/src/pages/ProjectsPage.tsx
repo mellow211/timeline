@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { FolderKanban, LogOut, Network, Plus, Users } from 'lucide-react';
+import { FolderKanban, Network, Plus, Users } from 'lucide-react';
 import { ROLE_META, type Project } from '@timeline/shared';
 import { apiFetch } from '../api/client';
-import { useAuthStore } from '../store/useAuthStore';
 
 interface ProjectListItem extends Project {
   nodeCount: number;
@@ -15,9 +14,6 @@ interface ProjectsPageProps {
 }
 
 export function ProjectsPage({ onOpenProject }: ProjectsPageProps) {
-  const user = useAuthStore((s) => s.user);
-  const logout = useAuthStore((s) => s.logout);
-
   const [projects, setProjects] = useState<ProjectListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
@@ -64,27 +60,9 @@ export function ProjectsPage({ onOpenProject }: ProjectsPageProps) {
             </div>
             <span className="text-sm font-bold text-slate-900">연구 데이터 흐름도 워크스페이스</span>
           </div>
-
-          <div className="flex items-center gap-3 text-xs">
-            {user && (
-              <div className="flex items-center gap-2">
-                <span
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white"
-                  style={{ backgroundColor: user.avatarColor }}
-                >
-                  {user.name.slice(0, 1)}
-                </span>
-                <span className="font-semibold text-slate-700">{user.name}</span>
-              </div>
-            )}
-            <button
-              onClick={logout}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 font-medium text-slate-600 hover:bg-slate-100"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              로그아웃
-            </button>
-          </div>
+          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-500">
+            로그인 없이 바로 편집
+          </span>
         </div>
       </header>
 

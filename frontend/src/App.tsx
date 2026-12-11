@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useAuthStore } from './store/useAuthStore';
-import { LoginPage } from './pages/LoginPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { EditorPage } from './pages/EditorPage';
 
@@ -54,7 +53,20 @@ export function App() {
   }
 
   if (!user) {
-    return <LoginPage />;
+    return (
+      <div className="flex h-screen flex-col items-center justify-center gap-3 bg-slate-50 p-6 text-center text-sm text-slate-600">
+        <p className="font-semibold text-slate-800">서버에 연결하는 중이거나 잠시 대기 중입니다.</p>
+        <p className="text-xs text-slate-500">
+          무료 서버 첫 접속 시 20~40초 정도 걸릴 수 있습니다.
+        </p>
+        <button
+          onClick={() => void init()}
+          className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+        >
+          다시 연결
+        </button>
+      </div>
+    );
   }
 
   if (activeProjectId) {

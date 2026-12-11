@@ -40,7 +40,7 @@ export function TopBar({
   topics,
   dataTypes,
   members,
-  peers,
+  peers: _peers,
   canEdit,
   canUndo,
   canRedo,
@@ -60,10 +60,6 @@ export function TopBar({
 
   const activeFilterCount =
     filters.ownerIds.length + filters.topicIds.length + filters.dataTypeKeys.length;
-
-  const uniquePeers = Array.from(
-    new Map(peers.map((p) => [p.userId, p])).values(),
-  );
 
   return (
     <header className="relative z-40 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 shadow-xs">
@@ -285,19 +281,6 @@ export function TopBar({
           <Download className="h-3.5 w-3.5" />
           내보내기
         </button>
-
-        <div className="ml-1 flex items-center -space-x-1.5 border-l border-slate-200 pl-2">
-          {uniquePeers.slice(0, 5).map((peer) => (
-            <span
-              key={peer.userId}
-              title={`${peer.name} (접속 중)`}
-              className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white text-[11px] font-bold text-white shadow-xs"
-              style={{ backgroundColor: peer.color }}
-            >
-              {peer.name.slice(0, 1)}
-            </span>
-          ))}
-        </div>
       </div>
     </header>
   );
